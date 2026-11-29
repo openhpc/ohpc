@@ -33,10 +33,12 @@ ochami -k metadata group list -F yaml | grep 'name: compute$'
 
 Finally, confirm that boot-service and metadata-service know each compute node.
 Both services pick up new nodes from SMD on a timer, so wait until both know
-every node before booting. The meta-data check goes to the metadata-service
-container directly, because haproxy replaces the `X-Forwarded-For` header that
-carries the node's address. `--noproxy '*'` keeps an `http_proxy` set in the
-environment out of these requests; a proxy cannot reach the container.
+every node before booting. The boot-service can need up to 10 minutes after the
+node discovery until it knows a new node. The meta-data check goes to the
+metadata-service container directly, because haproxy replaces the
+`X-Forwarded-For` header that carries the node's address. `--noproxy '*'` keeps
+an `http_proxy` set in the environment out of these requests; a proxy cannot
+reach the container.
 
 <!-- ohpc_begin -->
 <!-- ohpc_comment Find the metadata-service's container address -->
@@ -65,7 +67,7 @@ curl -fsS --noproxy '*' -H "X-Forwarded-For: ${c_ip[0]}" \
 <!-- ohpc_command         curl -fsS -m 5 --noproxy '*' -H "X-Forwarded-For: ${c_ip[$i]}" "http://${metadata_ip}:8080/meta-data" \ -->
 <!-- ohpc_command             | grep -qx "instance-id: x1000c0s0b$((i+1))n0" && meta=1 -->
 <!-- ohpc_command         (( boot && meta )) && break -->
-<!-- ohpc_command         (( t < 132 )) || { echo "pre-boot node: FAILED for ${c_name[$i]} (boot-service=${boot} metadata-service=${meta})"; exit 1; } -->
+<!-- ohpc_command         (( t < 150 )) || { echo "pre-boot node: FAILED for ${c_name[$i]} (boot-service=${boot} metadata-service=${meta})"; exit 1; } -->
 <!-- ohpc_command         echo "Waiting for ${c_name[$i]}: boot-service=${boot} metadata-service=${meta}" -->
 <!-- ohpc_command         sleep 5 -->
 <!-- ohpc_command     done -->
