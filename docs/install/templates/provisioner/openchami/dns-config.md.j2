@@ -1,0 +1,32 @@
+
+## Setup DNS
+
+{{ provisioner_name }} uses CoreDNS with the coresmd plugin to serve DNS
+records for the nodes and BMCs in SMD, by xname and as `${compute_prefix}<nid>`
+(`c1`, `c2`, ...), in the `${dns_domain}` zone. Like DHCP, there is a default
+configuration in place that we need to overwrite. Names the cluster does not
+own are forwarded to `${dns_servers}`. CoreDNS binds only to the head node's
+address, because the container network's own DNS service already holds port 53
+on the container bridge addresses. The compute nodes keep using their current
+resolver until you point them at the head node.
+
+<!-- ohpc_begin -->
+<!-- ohpc_comment Configure DNS -->
+```bash
+cat > /etc/openchami/configs/Corefile <<EOF
+.:53 {
+    bind ${sms_ip}
+    prometheus ${sms_ip}:9153
+    forward . ${dns_servers}
+    coresmd {
+        smd_url https://${sms_name}:8443
+        ca_cert /root_ca/root_ca.crt
+        cache_duration 30s
+        zone ${dns_domain:-local} {
+            nodes ${compute_prefix}{01d}
+        }
+    }
+}
+EOF
+```
+<!-- ohpc_end -->
