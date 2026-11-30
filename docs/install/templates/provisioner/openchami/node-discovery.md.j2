@@ -78,6 +78,18 @@ ochami discover static \
 <!-- ohpc_comment Passing ochami the nodes -->
 <!-- ohpc_command # FIXME: discover static exits 1 on a 409 for each BMC although every record is written (upstream issue to come) -->
 <!-- ohpc_command ochami discover static -f yaml -d @/opt/ohpc/admin/nodes/nodes.yaml || true -->
+<!-- ohpc_command # FIXME (OpenCHAMI/boot-service#93, OpenCHAMI/metadata-service#79): boot-service copies the -->
+<!-- ohpc_command # nodes from SMD every 5 minutes and can take up to 10 to know a new one, metadata-service -->
+<!-- ohpc_command # every minute; a restart copies them at once. haproxy restarts too, because it keeps their -->
+<!-- ohpc_command # old addresses. Remove when the recipe moves to an OpenCHAMI release with both fixes. -->
+<!-- ohpc_command systemctl restart boot-service -->
+<!-- ohpc_command systemctl restart metadata-service -->
+<!-- ohpc_command systemctl restart haproxy -->
+<!-- ohpc_command for ((t=0; ; t++)); do -->
+<!-- ohpc_command     curl -fsS -m 5 --noproxy '*' "http://${sms_ip}:8081/boot-service/health" >/dev/null 2>&1 && break -->
+<!-- ohpc_command     (( t < 30 )) || { echo "boot-service restart: FAILED; check systemctl status boot-service haproxy"; exit 1; } -->
+<!-- ohpc_command     sleep 2 -->
+<!-- ohpc_command done -->
 <!-- ohpc_end -->
 
 `ochami discover static` populates SMD components, EthernetInterfaces (under the correct
