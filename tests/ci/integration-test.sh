@@ -118,12 +118,11 @@ if [ -d /tmp/RPMS ]; then
 		priority=1
 	EOF
 
-	# The compute node image build (warewulf chroot or openchami
-	# image-build containers) cannot see /tmp/RPMS directly. The
-	# warewulf chroot gets the directory copied in below, but
-	# openchami's image-build runs in a podman container with
-	# "--network host", so also serve the repo over HTTP on localhost
-	# for it to reach.
+	# The compute node image build cannot read /tmp/RPMS. "wwctl image
+	# exec" runs in the warewulf chroot, and the openchami image-build
+	# runs in a podman container. The warewulf chroot and the podman
+	# container use the network of the host, so serve the repo over
+	# HTTP on localhost.
 	python3 -m http.server "${LOCAL_RPMS_HTTP_PORT}" --directory /tmp/RPMS \
 		&>/var/log/local-rpms-http.log &
 	LOCAL_RPMS_HTTP_PID=$!
@@ -516,7 +515,10 @@ if [ -n "${FACTORY_REPO_URL}" ]; then
 fi
 if [ -d /tmp/RPMS ]; then
 	# shellcheck disable=SC2016
-	WAREWULF_PROXY_REPL+='\nmkdir -p $CHROOT/tmp/RPMS\ncp -a /tmp/RPMS/. $CHROOT/tmp/RPMS/\ncp -v /etc/yum.repos.d/local-rpms.repo $CHROOT/etc/yum.repos.d/'
+	# A copy of /tmp/RPMS in the chroot would be part of the node image.
+	# The node unpacks the image into memory, and a node with 5 GB of
+	# memory does not boot when the RPMs add several hundred MB.
+	WAREWULF_PROXY_REPL+='\nsed -e "s,file:///tmp/RPMS,http://127.0.0.1:'"${LOCAL_RPMS_HTTP_PORT}"'/," /etc/yum.repos.d/local-rpms.repo > $CHROOT/etc/yum.repos.d/local-rpms.repo'
 fi
 
 # ---------------------------------------------------------------------------
