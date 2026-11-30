@@ -76,7 +76,7 @@ CONFIGURE_OPTIONS="$CONFIGURE_OPTIONS --with-wx-config=/usr/bin/wx-config "
 
 ./configure --prefix=%{install_path} $CONFIGURE_OPTIONS \
     --with-boost-libdir=/usr/lib64 \
-    CXXFLAGS=-I$RPM_BUILD_ROOT/%{install_path}/include \
+    CXXFLAGS="-std=gnu++17 -I$RPM_BUILD_ROOT/%{install_path}/include" \
     LDFLAGS=-L$RPM_BUILD_ROOT/%{install_path}/lib/paraver-kernel
 
 # 2-stage Build: first we have to build and install paraver-kernel
