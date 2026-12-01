@@ -741,6 +741,7 @@ Collection of python3 related library builds for use with Intel(R) oneAPI Toolki
 
 %package -n %{PROJ_NAME}-intel-serial-libs
 Summary:   OpenHPC serial libraries for Intel(R) oneAPI Toolkit
+Requires:  gsl-intel%{PROJ_DELIM}
 Requires:  metis-intel%{PROJ_DELIM}
 Requires:  plasma-intel%{PROJ_DELIM}
 Requires:  scotch-intel%{PROJ_DELIM}
