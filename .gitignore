@@ -123,6 +123,7 @@ components/perf-tools/scorep/SOURCES/scorep-*.tar.gz
 components/perf-tools/tau/SOURCES/tau-*.tar.gz
 
 # ---- Components: source tarballs (provisioning) ----
+components/provisioning/ipxe/SOURCES/ipxe-*.tar.gz
 components/provisioning/warewulf-cluster/SOURCES/*.tar.gz
 components/provisioning/warewulf-common/SOURCES/*.tar.gz
 components/provisioning/warewulf-ipmi/SOURCES/*.tar.gz

@@ -101,6 +101,9 @@ jobs:
         # openEuler-only: the OpenHPC Go toolchain exists because openEuler's
         # distro Go is too old; EL ships a new-enough go-toolset, so skip it here.
         export SKIP_CI_SPECS="${SKIP_CI_SPECS} components/dev-tools/golang/SPECS/golang.spec"
+        # openEuler-only: EL ships ipxe-bootimgs-x86/-aarch64 with the
+        # binaries Warewulf needs, so skip OpenHPC's iPXE images here.
+        export SKIP_CI_SPECS="${SKIP_CI_SPECS} components/provisioning/ipxe/SPECS/ipxe.spec"
         if [ "${{ matrix.compiler }}" == "intel" ]; then
           export SKIP_CI_SPECS="${SKIP_CI_SPECS} components/serial-libs/openblas/SPECS/openblas.spec"
           export SKIP_CI_SPECS="${SKIP_CI_SPECS} components/dev-tools/scipy/SPECS/python-scipy.spec"
