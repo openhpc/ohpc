@@ -84,4 +84,6 @@ Optional variables:
 * `${sms_roce}` - RoCE address for head node (empty when it has no RoCE
   interface)
 * `${c_roce[0]}`, `${c_roce[1]}`, ... - RoCE addresses for computes
+* `${roce_ucx_net_devices}` - UCX device for MPI over the RoCE network (e.g.
+  `mlx5_0:1`; empty finds the RDMA device behind `${roce_dev}` on each node)
 {% endif %}
