@@ -17,8 +17,8 @@
 # Base package name
 %define pname trilinos
 %define major 17
-%define minor 2
-%define extra 1
+%define minor 3
+%define extra 0
 %define ver_exp %{major}-%{minor}-%{extra}
 
 Name:           %{pname}-%{compiler_family}-%{mpi_family}%{PROJ_DELIM}
