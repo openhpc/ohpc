@@ -42,15 +42,12 @@ To run MPI over RoCE, select the RDMA device and port for UCX, for example
 `UCX_NET_DEVICES=mlx5_1:1`; `rdma link` lists each RDMA device with its network
 interface.
 {% if is_warewulf or is_confluent %}
-Left to itself, UCX picks among every RDMA device on the node, and on a node
-with more than one, such as an on-board NIC that also offers RoCE, it can pick
-one that does not reach the RoCE network, and MPI jobs fail. When RoCE has a
-network of its own, the following profile script sets `UCX_NET_DEVICES` at
-login, unless it is already set: to `${roce_ucx_net_devices}`, or, when that is
-empty, to port 1 of the RDMA device behind `${roce_dev}` on that node. A job
-carries the environment of the shell it was submitted from, so the script goes
-on the *head node* as well as on the computes. A *head node* without a RoCE
-interface finds no device, so set `${roce_ucx_net_devices}` when it has none.
+On a node with more than one RDMA device, such as an on-board NIC that also
+offers RoCE, UCX can pick one that does not reach the RoCE network. The profile
+script below sets `UCX_NET_DEVICES`, unless already set, to
+`${roce_ucx_net_devices}` or else to the RDMA device behind `${roce_dev}`. Jobs
+carry the environment they are submitted from, so it also goes on the *head
+node*; set `${roce_ucx_net_devices}` when the *head node* has no RoCE interface.
 
 <!-- ohpc_begin -->
 <!-- ohpc_comment Optionally select the RoCE device for UCX -->
@@ -64,14 +61,12 @@ ohpc_ucx_sys="/sys/class/net/${roce_dev}/device/infiniband"
 EOF
 cat >> /etc/profile.d/ohpc-roce-ucx.sh <<'EOF'
 if [ -z "${ohpc_ucx_dev}" ] && [ -d "${ohpc_ucx_sys}" ]; then
-	for ohpc_ucx_rdma in "${ohpc_ucx_sys}"/*; do
-		[ -e "${ohpc_ucx_rdma}" ] && ohpc_ucx_dev="${ohpc_ucx_rdma##*/}:1"
-	done
+	ohpc_ucx_dev="$(ls "${ohpc_ucx_sys}"):1"
 fi
 if [ -n "${ohpc_ucx_dev}" ]; then
 	export UCX_NET_DEVICES="${UCX_NET_DEVICES:-${ohpc_ucx_dev}}"
 fi
-unset ohpc_ucx_dev ohpc_ucx_sys ohpc_ucx_rdma
+unset ohpc_ucx_dev ohpc_ucx_sys
 EOF
 {% if is_warewulf -%}
 cp /etc/profile.d/ohpc-roce-ucx.sh "$CHROOT"/etc/profile.d/
