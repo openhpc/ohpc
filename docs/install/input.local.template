@@ -179,7 +179,7 @@ c_roce[2]=${c_roce[2]:-192.168.2.3}
 c_roce[3]=${c_roce[3]:-192.168.2.4}
 
 # UCX device for MPI over the RoCE network, set as UCX_NET_DEVICES at login (e.g.
-# mlx5_0:1); empty finds port 1 of the RDMA device behind roce_dev on each node
+# mlx5_0:1; `rdma link` lists them); empty leaves the choice to UCX
 roce_ucx_net_devices="${roce_ucx_net_devices:-}"
 
 # ROCm repository for the AMD GPU drivers section (a release's main directory under
