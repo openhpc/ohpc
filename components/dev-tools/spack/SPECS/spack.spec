@@ -15,7 +15,7 @@
 
 Name:		%{pname}%{PROJ_DELIM}
 Version:	1.2.2
-Release:	%{?dist}.1
+Release:	%{?dist}.2
 Summary:	HPC software package management
 
 Group:		%{PROJ_NAME}/dev-tools
@@ -46,6 +46,9 @@ Requires: zstd
 Requires: file
 Requires: git
 Requires: curl
+# spack builds clingo from source when its binary bootstrap fails, which
+# needs the Python headers
+Requires: python3-devel
 %if 0%{?rhel} || 0%{?openEuler}
 Requires: gnupg2
 %endif
