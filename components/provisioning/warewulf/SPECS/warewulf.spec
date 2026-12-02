@@ -99,13 +99,27 @@ BuildRequires: golang >= 1.26
 %endif
 BuildRequires: firewalld-filesystem
 Requires: nfs-utils
-## OHPC: edit; openEuler ships a single ipxe-bootimgs package like pre-RHEL8
-%if 0%{?rhel} < 8 || 0%{?openEuler}
+## OHPC: edit; openEuler's ipxe-bootimgs lacks binaries warewulf.conf names
+## (24.03-SP4 x86_64 has no ipxe-snponly-x86_64.efi), so use OpenHPC's
+## ipxe-ohpc (components/provisioning/ipxe) for both architectures
+%if 0%{?openEuler}
+Requires: ipxe%{PROJ_DELIM}-x86_64
+Requires: ipxe%{PROJ_DELIM}-aarch64
+%else
+%if 0%{?rhel} < 8
 Requires: ipxe-bootimgs
 %else
 Requires: ipxe-bootimgs-x86
 Requires: ipxe-bootimgs-aarch64
 %endif
+%endif
+%endif
+
+## OHPC: add; where wwctl finds the iPXE binaries (ipxe-ohpc on openEuler)
+%if 0%{?openEuler}
+%global ipxesource %{OHPC_ADMIN}/ipxe
+%else
+%global ipxesource /usr/share/ipxe
 %endif
 
 # dhcp/tftp requirements
@@ -172,7 +186,7 @@ make defaults \
     BASHCOMPDIR=/etc/bash_completion.d/ \
     FIREWALLDDIR=/usr/lib/firewalld/services \
     WWCLIENTDIR=/warewulf \
-    IPXESOURCE=/usr/share/ipxe \
+    IPXESOURCE=%{ipxesource} \
     DRACUTMODDIR=/usr/lib/dracut/modules.d \
     SOSPLUGINS=%{python3_sitelib}/sos/report/plugins \
     CACHEDIR=%{_localstatedir}/cache
