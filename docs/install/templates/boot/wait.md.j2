@@ -15,11 +15,13 @@ A node that never answers has failed to provision; check its console.
 <!-- ohpc_comment Wait up to node_boot_timeout for every compute node to report a state in -->
 <!-- ohpc_comment node_boot_states; fail at once on a node that finished booting in another state. -->
 <!-- ohpc_comment A node that is still booting reports starting, and one that is down reports nothing. -->
+<!-- ohpc_comment Each probe is limited to 60s: ssh to a node that is reset after the connection -->
+<!-- ohpc_comment opened never returns, and would keep the loop from reaching its deadline. -->
 <!-- ohpc_command nodes="${compute_prefix}[1-${num_computes}]" -->
 <!-- ohpc_command ok="${node_boot_states:-running|degraded}" -->
 <!-- ohpc_command deadline=$(( SECONDS + ${node_boot_timeout:-600} )) -->
 <!-- ohpc_command while true; do -->
-<!-- ohpc_command     states=$(pdsh -w "${nodes}" systemctl is-system-running 2>/dev/null | sort) -->
+<!-- ohpc_command     states=$(timeout -k 5 60 pdsh -w "${nodes}" systemctl is-system-running 2>/dev/null | sort) -->
 <!-- ohpc_command     if grep -E ': (degraded|maintenance)$' <<< "${states}" | grep -qvE ": (${ok})$"; then -->
 <!-- ohpc_command         echo "compute nodes: FAILED, booted into a state not in node_boot_states:"; echo "${states}" -->
 <!-- ohpc_command         pdsh -w "${nodes}" systemctl --failed --no-legend -->
