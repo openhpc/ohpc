@@ -74,6 +74,11 @@ MANIFEST_DIRS := $(dir $(MANIFEST_DIRS))
 #   SC2129: consider using { cmd1; cmd2; } >> file
 SHELLCHECK_EXCLUDE := SC2154,SC1090,SC2129
 
+# Lowest shellcheck severity that fails `make check` (error, warning, info or
+# style). Every finding is printed; only this severity and above fails the
+# target. The recipes still carry warning, info and style findings.
+SHELLCHECK_SEVERITY := error
+
 # Prevent Make from deleting merged config files as intermediates
 .PRECIOUS: build/%.yaml
 
@@ -119,8 +124,13 @@ build/%.html: build/%.md
 check: all
 	@if command -v shellcheck >/dev/null 2>&1; then \
 		echo "Running shellcheck on build/*.sh..."; \
-		shellcheck --exclude=$(SHELLCHECK_EXCLUDE) $(OUTPUTS_SH); \
-		echo "shellcheck passed."; \
+		shellcheck --exclude=$(SHELLCHECK_EXCLUDE) $(OUTPUTS_SH) || true; \
+		if shellcheck --severity=$(SHELLCHECK_SEVERITY) --exclude=$(SHELLCHECK_EXCLUDE) $(OUTPUTS_SH) >/dev/null; then \
+			echo "shellcheck passed: no finding of severity $(SHELLCHECK_SEVERITY) or above."; \
+		else \
+			echo "shellcheck FAILED: findings of severity $(SHELLCHECK_SEVERITY) or above, listed above."; \
+			exit 1; \
+		fi; \
 	else \
 		echo "Warning: shellcheck not installed, skipping."; \
 	fi
