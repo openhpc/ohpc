@@ -85,8 +85,10 @@ This package was built from '' branch, commit c30b7da.
 %debug_package
 %endif
 
-# Default library install path
-%define install_path %{OHPC_MPI_STACKS}/%{name}/%version
+# Default library install path. Not versioned: only one ucx is installed at a
+# time, and the packages built against it can then keep an rpath to it across
+# ucx updates (as for hwloc and pmix).
+%define install_path %{OHPC_MPI_STACKS}/%{name}
 
 %prep
 %setup -q -n ucx-%{version}
