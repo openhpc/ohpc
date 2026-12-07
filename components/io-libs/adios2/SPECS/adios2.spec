@@ -47,6 +47,7 @@ Requires:      environment(modules)%{PROJ_DELIM}
 BuildRequires: phdf5-%{compiler_family}-%{mpi_family}%{PROJ_DELIM}
 Requires:      phdf5-%{compiler_family}-%{mpi_family}%{PROJ_DELIM}
 BuildRequires: ucx%{PROJ_DELIM}
+Requires:      ucx%{PROJ_DELIM}
 
 BuildRequires: %{python_prefix}-devel %{python_prefix}-setuptools
 BuildRequires: %{python_prefix}-numpy-%{compiler_family}%{PROJ_DELIM}
@@ -163,6 +164,7 @@ module-whatis "%{url}"
 set             version             %{version}
 
 depends-on phdf5
+depends-on ucx
 depends-on %{python_module_prefix}numpy
 depends-on %{python_module_prefix}mpi4py
 
