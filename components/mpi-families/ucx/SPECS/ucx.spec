@@ -81,8 +81,10 @@ In addition, UCX provides efficient intra-node communication, by leveraging the
 following shared memory mechanisms: posix, sysv, cma, knem, and xpmem.
 This package was built from '' branch, commit c30b7da.
 
-# Default library install path
-%define install_path %{OHPC_MPI_STACKS}/%{name}/%version
+# Default library install path. Not versioned: only one ucx is installed at a
+# time, and the packages built against it can then keep an rpath to it across
+# ucx updates (as for hwloc and pmix).
+%define install_path %{OHPC_MPI_STACKS}/%{name}
 
 %prep
 %setup -q -n ucx-%{version}
