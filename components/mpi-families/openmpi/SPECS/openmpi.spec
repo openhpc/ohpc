@@ -161,6 +161,11 @@ BASEFLAGS="--prefix=%{install_path} --disable-static --enable-builtin-atomics --
 
 # build against ohpc-variant of hwloc
 BASEFLAGS="$BASEFLAGS --with-hwloc=%{OHPC_LIBS}/hwloc"
+# libhwloc.so of hwloc-ohpc (and libucp.so and friends of ucx-ohpc below) are
+# outside the default library search path. Without the rpath, the MPI
+# libraries and wrappers find them only when the hwloc and ucx modules are
+# loaded.
+export LDFLAGS="${LDFLAGS} -Wl,-rpath,%{OHPC_LIBS}/hwloc/lib"
 
 # build against external pmix
 %if 0%{with_pmix}
@@ -176,6 +181,7 @@ BASEFLAGS="$BASEFLAGS --with-libfabric=${LIBFABRIC_DIR}"
 %if 0%{with_ucx}
 module load ucx
 BASEFLAGS="$BASEFLAGS --with-ucx=${UCX_DIR}"
+export LDFLAGS="${LDFLAGS} -Wl,-rpath,${UCX_LIB}"
 %endif
 
 %if %{with_psm}
