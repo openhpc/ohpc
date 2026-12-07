@@ -13,11 +13,13 @@ own) take the same UIDs and GIDs as the head. Without this, the boot-time syncli
 the head's credentials over image-local UIDs, leaving munge's on-disk state
 orphaned so that the service fails to start.
 
-`genimage` builds the image with `gpgcheck=0` for every repository (base and
-extra alike), so the OpenHPC packages -- though signed -- are not
-signature-verified at build time, consistent with how xCAT builds the base
-image. Sites requiring verification should install OpenHPC on the booted nodes
-instead (see the stateful recipe) or patch xCAT's `genimage`.
+Setting `gpgcheck=yes` on the osimage (xCAT 2.20 and later) makes `genimage`
+verify the signature of every package it installs, base and extra alike,
+against the keys imported on the head node (`rpm -q gpg-pubkey`), and stop with
+an error on a package that fails. The head imported the distribution's, EPEL's,
+and OpenHPC's keys when it installed packages from them earlier in this guide.
+A site that adds a repository to the image build imports its signing key on the
+head first, with `rpm --import`.
 
 <!-- ohpc_begin -->
 <!-- ohpc_comment Register OpenHPC components as otherpkgs on the osimage -->
@@ -56,6 +58,9 @@ echo "${modules_package:-lmod-ohpc}" >> \
     /install/custom/netboot/{{ distro }}/ohpc.otherpkgs.pkglist
 chdef -t osimage ${xcat_osimage} \
     otherpkglist=/install/custom/netboot/{{ distro }}/ohpc.otherpkgs.pkglist
+
+# Verify package signatures in the image build
+chdef -t osimage ${xcat_osimage} gpgcheck=yes
 ```
 <!-- ohpc_end -->
 
