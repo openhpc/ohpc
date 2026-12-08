@@ -4,9 +4,13 @@ RoCE (RDMA over Converged Ethernet) runs RDMA over Ethernet NICs that support
 it, for example NVIDIA ConnectX "Dx" models. It uses the same distro-provided
 RDMA stack as InfiniBand, but it needs no subnet manager and no IPoIB: RDMA
 traffic is addressed by the Ethernet interface's own IP address. RoCE runs over
-the internal cluster network{% if is_warewulf or is_confluent %}, or over a
+the internal cluster network
+{%- if is_warewulf or is_confluent -%}
+, or over a
 network of its own when the RoCE NICs are not the provisioning NICs (see
-below){% endif %}. The following command adds the RDMA stack to the *head
+below)
+{%- endif -%}
+. The following command adds the RDMA stack to the *head
 node*. If you enabled InfiniBand above, the stack is already installed and the
 script skips this step.
 
