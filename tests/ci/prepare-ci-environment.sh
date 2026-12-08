@@ -167,6 +167,11 @@ print_env() {
 	group_start "Available CPUs"
 	lscpu || :
 	group_end
+	# lscpu can list CPUs that the container is not allowed to run on.
+	group_start "CPUs allowed for this process"
+	grep Cpus_allowed_list /proc/self/status || :
+	cat /sys/fs/cgroup/cpuset.cpus.effective || :
+	group_end
 }
 
 loop_command() {
