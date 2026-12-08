@@ -14,9 +14,13 @@ system and in this case, the parallel file system is assumed to exist
 previously.
 {% endif %}
 
-![Overview of physical cluster architecture](figures/{% if is_x86_64
-%}ohpc-arch-small3{% endif %}{% if is_aarch64 %}ohpc-arch-small-eth{% endif
-%}){.format-variant}
+![Overview of physical cluster architecture](figures/
+{%- if is_x86_64 -%}
+ohpc-arch-small3
+{%- elif is_aarch64 -%}
+ohpc-arch-small-eth
+{%- endif -%}
+){.format-variant}
 
 An outline of the physical architecture discussed is shown in the figure above
 and highlights the high-level networking configuration. The *head node* requires
