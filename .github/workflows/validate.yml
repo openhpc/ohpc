@@ -302,7 +302,7 @@ jobs:
         os: [ubuntu-24.04-ppc64le-p10]
         arch: [ppc64le]
         compiler: [gnu16]
-        rms: [slurm]
+        rms: [slurm, flux]
         modules: [lmod-ohpc]
     runs-on: ${{ matrix.os }}
     name: Test on RHEL (${{ matrix.arch }}/${{ matrix.compiler }}/${{ matrix.rms }})
