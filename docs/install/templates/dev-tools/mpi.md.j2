@@ -53,6 +53,12 @@ the `ucx` variant instead as a drop-in MPICH replacement:
 {{ pkg_install }} mpich-ucx-{{ gnu_version }}-ohpc
 ```
 
+On InfiniBand and RoCE, the `ofi` variant runs over TCP: MPICH selects
+libfabric's `sockets` provider, so its small-message latency is several times
+that of the `ucx` variant. Sites with either fabric should install the `ucx`
+variant. On RoCE, also select the RDMA device for UCX as described in
+[Enable RoCE drivers](#enable-roce-drivers).
+
 In the case where both MPICH variants are installed, two modules will be visible
 in the end-user environment and an example of this configuration is highlighted
 is below.
