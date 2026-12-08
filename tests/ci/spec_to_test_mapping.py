@@ -5,9 +5,7 @@
 # This script will return three shell arrays (TESTS, ADMIN_TESTS and PKGS).
 
 import argparse
-import csv
 import os
-import subprocess
 import sys
 
 # This dictionary defines the mapping
@@ -177,22 +175,22 @@ test_map = {
     "components/dev-tools/numpy/SPECS/python-numpy.spec": ["numpy", "", ""],
 }
 
-# Check which base OS we are using
+os_release = {}
+with open("/etc/os-release") as os_release_file:
+    for line in os_release_file:
+        key, separator, value = line.strip().partition("=")
+        if separator:
+            os_release[key] = value.strip("\"'")
+
+# OHPC_macros names the Python packages python3.11-* on EL 9 and python311-*
+# on SUSE. Every other distribution uses python3-*.
+distro_ids = f"{os_release.get('ID', '')} {os_release.get('ID_LIKE', '')}"
 python_prefix = "python3"
-
-with open("/etc/os-release") as os_release:
-    reader = csv.DictReader(os_release, delimiter="=")
-
-    for row in reader:
-        key = row.pop("NAME")
-        if key in ["ID_LIKE", "ID"]:
-            for item in next(iter(row.items())):
-                if "rhel" in item:
-                    python_prefix = "python3.11"
-                    break
-                if "suse" in item:
-                    python_prefix = "python311"
-                    break
+if "rhel" in distro_ids:
+    if os_release.get("VERSION_ID", "").split(".")[0] == "9":
+        python_prefix = "python3.11"
+elif "suse" in distro_ids:
+    python_prefix = "python311"
 
 skip_ci_specs = []
 skip_ci_specs_env = os.getenv("SKIP_CI_SPECS")
@@ -319,23 +317,7 @@ if args.specs == ["ALL"] and all_test_packages:
         pkgs += " "
     pkgs += " ".join(all_test_packages)
 
-# Get OpenHPC version - only replace python3 prefix for versions < 4
-ohpc_major_version = 0
-try:
-    result = subprocess.run(
-        ["rpm", "-q", "--queryformat=%{VERSION}", "ohpc-release"],
-        capture_output=True,
-        text=True,
-        check=True,
-    )
-    version_str = result.stdout.strip()
-    ohpc_major_version = int(version_str.split(".")[0])
-except (subprocess.CalledProcessError, ValueError, IndexError):
-    # If we can't determine the version, assume we need the replacement
-    ohpc_major_version = 0
-
-if ohpc_major_version < 4:
-    pkgs = pkgs.replace("python3", python_prefix)
+pkgs = pkgs.replace("python3", python_prefix)
 
 pkgs = pkgs.replace("COMPILER_FAMILY", args.compiler_family)
 
