@@ -11,8 +11,12 @@ standard OpenHPC user environment.
 
 ::: {.tip}
 **Note:** The driver is NVIDIA's open GPU kernel module
-(`kmod-nvidia-open-dkms`){% if is_el %}, the only kernel module in NVIDIA's
-EL{{ distro_version }} repository{% endif %}. It supports GPUs of the Turing
+(`kmod-nvidia-open-dkms`)
+{%- if is_el -%}
+, the only kernel module in NVIDIA's
+EL{{ distro_version }} repository
+{%- endif -%}
+. It supports GPUs of the Turing
 architecture and newer.
 :::
 
