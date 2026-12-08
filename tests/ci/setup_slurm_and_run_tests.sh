@@ -287,6 +287,15 @@ EOF
 	chown root:root /etc/flux/imp/conf.d/exec.toml
 	chmod 644 /etc/flux/imp/conf.d/exec.toml
 
+	# The Flux job shell binds each job to its allocated cores. The ppc64le
+	# CI runner is a container that may run on only 4 of the 24 CPUs that
+	# lscpu lists. On that runner the binding sporadically failed with
+	# "cpu-affinity: hwloc_set_cpubind: Invalid argument". setup_slurm does
+	# not bind jobs to CPUs either: it sets TaskPlugin=task/none.
+	cat >/etc/flux/shell/lua.d/cpu-affinity-off.lua <<'EOF'
+shell.options['cpu-affinity'] = "off"
+EOF
+
 	# %pre already creates the flux user with a real shell rather than
 	# nologin (nologin breaks rc1's "flux modprobe rc1" step), but fix it
 	# here too in case this container already had the user from an older
@@ -361,6 +370,8 @@ EOF
 	done
 
 	sudo --user=flux --preserve-env=FLUX_URI flux overlay status
+	sudo --user=flux --preserve-env=FLUX_URI flux resource list
+	sudo --user=flux --preserve-env=FLUX_URI flux resource R
 
 	sudo --user="${USER}" --preserve-env=FLUX_URI flux run -N2 hostname
 }
