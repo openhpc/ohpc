@@ -361,6 +361,8 @@ EOF
 	done
 
 	sudo --user=flux --preserve-env=FLUX_URI flux overlay status
+	sudo --user=flux --preserve-env=FLUX_URI flux resource list
+	sudo --user=flux --preserve-env=FLUX_URI flux resource R
 
 	sudo --user="${USER}" --preserve-env=FLUX_URI flux run -N2 hostname
 }
