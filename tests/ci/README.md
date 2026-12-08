@@ -71,7 +71,7 @@ This directory contains scripts, tools, and configurations used for OpenHPC's co
 - Multi-distribution support (RHEL/Rocky/AlmaLinux, SUSE/openSUSE, openEuler)
 - Automatic package manager detection (dnf vs zypper)
 - OpenHPC repository configuration
-- On EL ppc64le, where OpenHPC publishes no packages, uses the `adrian/ohpc-ppc64le` copr repository and libfabric from the AlmaLinux 10.3 beta repositories
+- On EL ppc64le, where OpenHPC publishes no packages, uses the `@openhpc/openhpc-4.x` copr repository and libfabric from the AlmaLinux 10.3 beta repositories
 - Intel OneAPI toolkit integration
 - Environment information reporting for debugging
 

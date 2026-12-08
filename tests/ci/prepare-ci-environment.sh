@@ -205,11 +205,11 @@ loop_command "${PKG_MANAGER}" "${YES}" install "${COMMON_PKGS}"
 group_end
 
 # OpenHPC publishes neither a release RPM nor an OBS Factory repository for EL
-# on ppc64le. The copr project adrian/ohpc-ppc64le contains ppc64le builds of
+# on ppc64le. The copr project @openhpc/openhpc-4.x contains ppc64le builds of
 # the OpenHPC packages, and its repository replaces both on ppc64le.
 COPR_REPOSITORY=""
 if [ "${PKG_MANAGER}" = "dnf" ] && [ "${ID}" != "openEuler" ] && [ "${UNAME_M}" = "ppc64le" ]; then
-	COPR_REPOSITORY="https://copr.fedorainfracloud.org/coprs/adrian/ohpc-ppc64le/repo/rhel+epel-10/adrian-ohpc-ppc64le-rhel+epel-10.repo"
+	COPR_REPOSITORY="https://copr.fedorainfracloud.org/coprs/g/openhpc/openhpc-4.x/repo/rhel+epel-10/group_openhpc-openhpc-4.x-rhel+epel-10.repo"
 fi
 
 if [ "${PRE_RELEASE}" != "yes" ] && [ -z "${COPR_REPOSITORY}" ]; then

@@ -302,7 +302,6 @@ jobs:
         os: [ubuntu-24.04-ppc64le-p10]
         arch: [ppc64le]
         compiler: [gnu16]
-        # The ppc64le copr contains no Flux packages.
         rms: [slurm]
         modules: [lmod-ohpc]
     runs-on: ${{ matrix.os }}
