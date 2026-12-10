@@ -3,15 +3,20 @@
 xCAT includes functionality to synchronize files from the head node to managed
 hosts via *synclists*. This is one way to distribute user credentials to compute
 nodes.
-{%- if is_xcat_stateless %} The compute image itself carries none of these
+{%- if is_xcat_stateless %}
+The compute image itself carries none of these
 files: the packed image is served over HTTP to any host on the provisioning
 network, so the account database and the munge key must not be in it. Each
 node instead receives them from the head node over root ssh every time it
 boots. xCAT copies them with `rsync`, which the compute image installs: on a
 node without it xCAT falls back to `scp`, refuses the synclist's `EXECUTE:`
-line, and sends none of the files.{% else %} The default `syncfiles` postscript applies the synclist during
+line, and sends none of the files.
+{%- else %}
+The default `syncfiles` postscript applies the synclist during
 the install, and changes can be pushed on demand afterwards with
-`updatenode`.{% endif %} Enable the synclist feature and register credential
+`updatenode`.
+{%- endif %}
+Enable the synclist feature and register credential
 files:
 
 <!-- ohpc_begin -->
