@@ -9,7 +9,7 @@
 #----------------------------------------------------------------------------eh-
 
 Name: ohpc-filesystem
-Version: 4.2
+Version: 4.3
 Release: %{?dist}.5
 Summary: Common top-level OpenHPC directories
 
