@@ -16,7 +16,7 @@
 
 PYTHON   ?= python3
 MKDOC    := $(PYTHON) mkdoc.py
-OLD_REF  ?= v4.0.GA
+OLD_REF  ?= v4.2.GA
 PANDOC   ?= pandoc
 YQ       ?= yq
 
