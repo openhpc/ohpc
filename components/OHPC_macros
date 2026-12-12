@@ -223,8 +223,8 @@ Requires:      %{python_prefix}
 %global ohpc_setup_compiler %{expand:
 %{?OHPC_CFLAGS:export OHPC_CFLAGS=%{OHPC_CFLAGS}}
 %{?OHPC_CXXFLAGS:export OHPC_CXXFLAGS=%{OHPC_CXXFLAGS}}
-%{?OHPC_FCFLAGS:"export OHPC_FCFLAGS=%{OHPC_FCFLAGS}}
-%{?OHPC_F77FLAGS:"export OHPC_F77FLAGS=%{OHPC_F77FLAGS}}
+%{?OHPC_FCFLAGS:export OHPC_FCFLAGS=%{OHPC_FCFLAGS}}
+%{?OHPC_F77FLAGS:export OHPC_F77FLAGS=%{OHPC_F77FLAGS}}
 %{?OHPC_USE_CCACHE:export OHPC_USE_CCACHE=%{OHPC_USE_CCACHE}}
 . %{OHPC_ADMIN}/ohpc/OHPC_setup_compiler %{compiler_family}}
 
