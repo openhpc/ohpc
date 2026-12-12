@@ -72,7 +72,7 @@ for i in %{precision_list} ; do
 	if [[ "${i}" == "single" || "${i}" == "double" ]]; then
 		# taken from https://src.fedoraproject.org/rpms/fftw/blob/master/f/fftw.spec
 %ifarch x86_64
-		LOOPBASEFLAGS="${LOOPBASEFLAGS} --enable-sse2 --enable-avx --enable-avx2"
+		LOOPBASEFLAGS="${LOOPBASEFLAGS} --enable-sse2 --enable-avx --enable-avx2 --enable-avx512"
 %endif
 %ifarch aarch64
 		LOOPBASEFLAGS="${LOOPBASEFLAGS} --enable-neon"
