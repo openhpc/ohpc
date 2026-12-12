@@ -67,6 +67,9 @@ module load otf2
 
 %if "%{compiler_family}" == "intel"
 CONFIGURE_OPTIONS="--with-nocross-compiler-suite=oneapi "
+# The oneAPI platform file of Scalasca sets -fp-model=precise.
+export CFLAGS="${CFLAGS} -fp-model=precise"
+export CXXFLAGS="${CXXFLAGS} -fp-model=precise"
 %endif
 
 %if "%{compiler_family}" == "arm1"
@@ -119,6 +122,8 @@ export CXX=$(echo $CXX | sed 's/^ccache //')
             --with-platform=linux \
             CC="$CC" \
             CXX="$CXX" \
+            CFLAGS="$CFLAGS" \
+            CXXFLAGS="$CXXFLAGS" \
             ${CONFIGURE_OPTIONS}
 
 make %{?_smp_mflags} V=1
