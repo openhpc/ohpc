@@ -135,6 +135,17 @@ Requires: binutils
 %global install_path %{OHPC_COMPILERS}/gcc/%{version}
 %global module_path %{OHPC_MODULES}/%{gnu_major_ver}
 
+# RHEL 10 has switched to the optimization baseline 'x86-64-v3', and the GCC
+# of the distribution generates code for it by default. Without --with-arch
+# this GCC generates code for the original x86-64 instruction set, although
+# a program linked on RHEL 10 only starts on an x86-64-v3 CPU.
+%global gcc_arch_opts %{nil}
+%if 0%{?rhel} >= 10
+%ifarch x86_64
+%global gcc_arch_opts --with-arch=x86-64-v3
+%endif
+%endif
+
 %description
 Core package for the GNU Compiler Collection, including the C language
 frontend.
@@ -201,7 +212,8 @@ cd obj
              --enable-languages="c,c++,fortran" \
              --prefix=%{install_path} \
              --disable-static \
-             --enable-shared
+             --enable-shared \
+             %{gcc_arch_opts}
 make %{?_smp_mflags}
 
 
