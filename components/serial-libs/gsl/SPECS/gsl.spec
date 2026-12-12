@@ -51,11 +51,9 @@ lends itself to being used in very high level languages (VHLLs).
 # OpenHPC compiler/mpi designation
 %ohpc_setup_compiler
 
-# OHPC_setup_compiler sets -O3, and on some distributions also -march. The GSL
-# tests in rng fail with -O3. On EL 10, -march is x86-64-v3, and the GSL tests
-# in specfunc and multifit fail with it. Build with -O2 and without -march,
-# and keep the other OpenHPC flags.
-CFLAGS=$(echo "${CFLAGS}" | sed -e 's/-O3/-O2/g' -e 's/-march=[^ ]*//g')
+# OHPC_setup_compiler sets -O3. The GSL tests in rng fail with -O3. Build
+# with -O2, and keep the other OpenHPC flags.
+CFLAGS=$(echo "${CFLAGS}" | sed -e 's/-O3/-O2/g')
 
 %if "%{compiler_family}" == "intel"
 # Without -fp-model strict, the GSL tests in specfunc and multifit fail with
@@ -64,9 +62,11 @@ export CFLAGS="-fp-model strict $CFLAGS"
 %else
 # GCC compiles a multiplication followed by an addition into one fused
 # multiply-add (FMA) instruction if the CPU supports FMA. Every ppc64le CPU
-# supports FMA. An FMA instruction rounds once instead of twice and changes
-# the last bits of a result. The GSL tests in multifit, rstat and specfunc
-# fail on ppc64le with the changed results.
+# supports FMA, and so does the x86-64-v3 baseline of EL 10. An FMA
+# instruction rounds once instead of twice and changes the last bits of a
+# result. The GSL tests in multifit, rstat and specfunc fail on ppc64le with
+# the changed results, and the tests in multifit and specfunc failed on
+# x86_64 with -march=x86-64-v3.
 export CFLAGS="-ffp-contract=off $CFLAGS"
 %endif
 
