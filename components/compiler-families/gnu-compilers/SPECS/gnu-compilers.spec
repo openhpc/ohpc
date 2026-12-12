@@ -197,10 +197,20 @@ popd
 
 mkdir obj
 cd obj
+# RHEL 10 has switched to the optimization baseline 'x86-64-v3', and the GCC
+# of the distribution generates code for it by default. Without --with-arch
+# this GCC generates code for the original x86-64 instruction set, although
+# a program linked on RHEL 10 only starts on an x86-64-v3 CPU.
+# rpm holds the baseline of the distribution.
 ../configure --disable-multilib \
              --enable-languages="c,c++,fortran" \
              --prefix=%{install_path} \
              --disable-static \
+%if 0%{?rhel} >= 10
+%ifarch x86_64
+             --with-arch=x86-64%{?__cflags_arch_x86_64_level} \
+%endif
+%endif
              --enable-shared
 make %{?_smp_mflags}
 
