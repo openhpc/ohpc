@@ -119,6 +119,8 @@ export CXX=$(echo $CXX | sed 's/^ccache //')
             --with-platform=linux \
             CC="$CC" \
             CXX="$CXX" \
+            CFLAGS="$CFLAGS" \
+            CXXFLAGS="$CXXFLAGS" \
             ${CONFIGURE_OPTIONS}
 
 make %{?_smp_mflags} V=1
