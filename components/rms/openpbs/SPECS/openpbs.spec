@@ -281,7 +281,7 @@ functionality of PBS.
 [ -d build ] && rm -rf build
 mkdir build
 cd build
-../configure CFLAGS="-fPIC" \
+../configure CFLAGS="%{optflags} -fPIC" \
 	PBS_VERSION=%{pbs_version} \
 	--prefix=%{pbs_prefix} \
         --with-hwloc=%{OHPC_LIBS}/hwloc \
