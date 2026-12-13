@@ -138,8 +138,10 @@ if [ "${arch}" == "x86_64" ]; then
 		# shellcheck disable=SC1091
 		. /etc/os-release
 		if [ -n "${PLATFORM_ID}" ] && [ "${PLATFORM_ID}" == "platform:el10" ]; then
-			# RHEL 10 has switched to the optimization baseline 'x86-64-v3'
-			ARCH_OPTS="${ARCH_OPTS} -march=x86-64-v3"
+			# RHEL 10 has switched to the optimization baseline 'x86-64-v3'.
+			# rpm holds the baseline of the distribution.
+			EL10_MARCH=$(rpm --eval '%{?__cflags_arch_x86_64}' 2>/dev/null)
+			ARCH_OPTS="${ARCH_OPTS} ${EL10_MARCH:--march=x86-64-v3}"
 		fi
 	fi
 elif [ "${arch}" == "ppc64le" ]; then
