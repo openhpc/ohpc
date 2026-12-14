@@ -66,6 +66,9 @@ the profiling infrastructure.
 
 %if "%{compiler_family}" == "intel"
 CONFIGURE_OPTIONS="--with-nocross-compiler-suite=oneapi "
+# The oneAPI platform file of CubeLib sets -fp-model=precise.
+export CFLAGS="${CFLAGS} -fp-model=precise"
+export CXXFLAGS="${CXXFLAGS} -fp-model=precise"
 %endif
 
 %if "%{compiler_family}" == "arm1"
