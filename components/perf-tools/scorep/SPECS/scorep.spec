@@ -86,6 +86,8 @@ module load gotcha
 
 %if "%{compiler_family}" == "intel"
 CONFIGURE_OPTIONS="$CONFIGURE_OPTIONS --with-nocross-compiler-suite=oneapi "
+# The oneAPI platform file of Score-P sets -fp-model=precise.
+export CFLAGS="${CFLAGS} -fp-model=precise"
 %endif
 
 %if "%{mpi_family}" == "impi"
