@@ -57,6 +57,9 @@ This is the %{compiler_family} version.
 
 %if "%{compiler_family}" == "intel"
 CONFIGURE_OPTIONS="--with-nocross-compiler-suite=oneapi "
+# The oneAPI platform file of OPARI2 sets -fp-model=precise.
+export CFLAGS="${CFLAGS} -fp-model=precise"
+export CXXFLAGS="${CXXFLAGS} -fp-model=precise"
 %endif
 
 %if "%{compiler_family}" == "arm1"
