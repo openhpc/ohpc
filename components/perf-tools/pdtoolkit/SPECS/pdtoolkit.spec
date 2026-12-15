@@ -53,7 +53,7 @@ mkdir -p ibm64linux/bin
 %endif
 
 ./configure -prefix=%buildroot%{install_path} \
-        -useropt=-fPIC \
+        -useropt="${CXXFLAGS} -fPIC" \
 %if "%{compiler_family}" == "intel"
         -icpc
 %else
