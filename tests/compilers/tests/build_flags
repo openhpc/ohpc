@@ -18,12 +18,13 @@ record_section() {
 }
 
 # The packages of a compiler family are installed below directories that
-# contain the name of the family.
+# contain the name of the family. The directory of mpich also contains the
+# fabric and the suffix of the package name, for example mpich-ofi-gnu16-ohpc.
 family_directories() {
 	local dir
 	for dir in "${OHPC_PUB}/libs/${LMOD_FAMILY_COMPILER}" \
-		"${OHPC_PUB}/apps/${LMOD_FAMILY_COMPILER}" \
-		"${OHPC_PUB}"/mpi/*-"${LMOD_FAMILY_COMPILER}"; do
+		"${OHPC_PUB}"/mpi/*-"${LMOD_FAMILY_COMPILER}" \
+		"${OHPC_PUB}"/mpi/*-"${LMOD_FAMILY_COMPILER}"-ohpc; do
 		if [ -d "${dir}" ]; then
 			echo "${dir}"
 		fi
