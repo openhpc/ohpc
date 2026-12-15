@@ -210,6 +210,9 @@ cd obj
 %ifarch x86_64
              --with-arch=x86-64%{?__cflags_arch_x86_64_level} \
 %endif
+%ifarch ppc64le
+             --with-cpu=power9 --with-tune=power10 \
+%endif
 %endif
              --enable-shared
 make %{?_smp_mflags}
