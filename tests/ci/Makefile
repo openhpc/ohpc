@@ -117,6 +117,7 @@ codespell-lint:
 		tests/compilers/tests/version_match \
 		tests/compilers/tests/man_pages \
 		tests/compilers/tests/debugger \
+		tests/compilers/tests/build_flags \
 		tests/compilers/ohpc-tests/test_compiler_families \
 		tests/modules/interactive_commands
 
@@ -268,6 +269,7 @@ whitespace-lint:
 		tests/compilers/tests/version_match \
 		tests/compilers/tests/man_pages \
 		tests/compilers/tests/debugger \
+		tests/compilers/tests/build_flags \
 		tests/compilers/ohpc-tests/test_compiler_families \
 		tests/modules/interactive_commands \
 		containers/* \
@@ -395,6 +397,7 @@ shellcheck-lint:
 		../../tests/compilers/tests/version_match \
 		../../tests/compilers/tests/man_pages \
 		../../tests/compilers/tests/debugger \
+		../../tests/compilers/tests/build_flags \
 		../../tests/modules/interactive_commands
 
 shfmt-lint:
@@ -480,6 +483,7 @@ shfmt-lint:
 		../../tests/compilers/tests/version_match \
 		../../tests/compilers/tests/man_pages \
 		../../tests/compilers/tests/debugger \
+		../../tests/compilers/tests/build_flags \
 		../../tests/modules/interactive_commands
 	shfmt -w -d \
 		../../tests/dev-tools/eessi/zstd_check.sh \
