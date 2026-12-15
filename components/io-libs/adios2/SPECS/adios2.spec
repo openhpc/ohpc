@@ -20,7 +20,7 @@
 
 Summary: The Adaptable IO System v2 (ADIOS2)
 Name:    %{pname}-%{compiler_family}-%{mpi_family}%{PROJ_DELIM}
-Version: 2.12.1
+Version: 2.13.0
 Release: 1%{?dist}
 License: Apache License 2.0
 Group:   %{PROJ_NAME}/io-libs
@@ -192,6 +192,6 @@ EOF
 %files
 %{OHPC_HOME}
 %doc Copyright.txt
-%doc Contributing.md
+%doc CONTRIBUTING.md
 %doc LICENSE
-%doc ReadMe.md
+%doc README.md
