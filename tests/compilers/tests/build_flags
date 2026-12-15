@@ -1,0 +1,89 @@
+#!/usr/bin/env -S bats --report-formatter junit --formatter tap
+# -*-sh-*-
+
+load ../../common/test_helper_functions || exit 1
+source ../../common/functions || exit 1
+
+OHPC_PUB=/opt/ohpc/pub
+
+# OHPC_setup_compiler passes -frecord-gcc-switches to the GNU and Intel
+# compilers. gcc, g++, gfortran, icx and icpx then store the command line of
+# every object file in the section .GCC.command.line of the binary. ifx stores
+# nothing, so a binary of the intel family that contains only Fortran code has
+# no such section.
+record_section() {
+	case "${LMOD_FAMILY_COMPILER}" in
+	gnu* | intel) echo ".GCC.command.line" ;;
+	esac
+}
+
+# The packages of a compiler family are installed below directories that
+# contain the name of the family.
+family_directories() {
+	local dir
+	for dir in "${OHPC_PUB}/libs/${LMOD_FAMILY_COMPILER}" \
+		"${OHPC_PUB}/apps/${LMOD_FAMILY_COMPILER}" \
+		"${OHPC_PUB}"/mpi/*-"${LMOD_FAMILY_COMPILER}"; do
+		if [ -d "${dir}" ]; then
+			echo "${dir}"
+		fi
+	done
+}
+
+setup_file() {
+	export SECTION
+	SECTION="$(record_section)"
+	export NO_OPTIMIZATION="${BATS_FILE_TMPDIR}/no_optimization"
+	export NO_RECORD="${BATS_FILE_TMPDIR}/no_record"
+	: >"${NO_OPTIMIZATION}"
+	: >"${NO_RECORD}"
+
+	if [ -z "${SECTION}" ]; then
+		return
+	fi
+
+	local dirs file records
+	mapfile -t dirs < <(family_directories)
+	if [ "${#dirs[@]}" -eq 0 ]; then
+		return
+	fi
+
+	while IFS= read -r -d '' file; do
+		if [ "$(head -c 4 "${file}" | tr -d '\0')" != $'\177ELF' ]; then
+			continue
+		fi
+		# readelf prints one line "  [offset]  command line" for every
+		# distinct command line in the section.
+		records=$(readelf -p "${SECTION}" "${file}" 2>/dev/null | sed -n 's/^ *\[ *[0-9a-f]*\]  //p')
+		if [ -z "${records}" ]; then
+			dirname "${file}" >>"${NO_RECORD}"
+			continue
+		fi
+		# A command line without -O and a command line with -O0 both
+		# produce code without optimization.
+		grep -v -E -e '(^| )-O([1-9sgz]|fast)?( |$)' <<<"${records}" |
+			sed "s|^|${file}: |" >>"${NO_OPTIMIZATION}"
+	done < <(find "${dirs[@]}" -type f \( -name '*.so' -o -name '*.so.*' -o -perm /111 \) -print0)
+}
+
+@test "[Compilers] recorded compiler flags contain an optimization level (${LMOD_FAMILY_COMPILER})" {
+	if [ -z "${SECTION}" ]; then
+		skip "no recorded compiler flags for ${LMOD_FAMILY_COMPILER}"
+	fi
+	if [ -s "${NO_OPTIMIZATION}" ]; then
+		sort -u "${NO_OPTIMIZATION}" | flunk
+	fi
+}
+
+# A binary without the section is not an error yet, because packages built
+# before OHPC_setup_compiler set the option do not have it. The test prints the
+# directories to show which packages do not use the OpenHPC compiler flags.
+@test "[Compilers] report binaries without recorded compiler flags (${LMOD_FAMILY_COMPILER})" {
+	if [ -z "${SECTION}" ]; then
+		skip "no recorded compiler flags for ${LMOD_FAMILY_COMPILER}"
+	fi
+	if [ -s "${NO_RECORD}" ]; then
+		echo "# binaries without ${SECTION}, per directory:" >&3
+		sort "${NO_RECORD}" | uniq -c | sed 's/^/# /' >&3
+	fi
+}

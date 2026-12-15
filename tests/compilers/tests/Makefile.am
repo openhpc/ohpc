@@ -27,3 +27,4 @@ TESTS            	+= man_pages
 TESTS            	+= debugger
 TESTS            	+= version_match
 TESTS            	+= rm_execution
+TESTS            	+= build_flags
