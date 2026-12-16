@@ -31,6 +31,19 @@ family_directories() {
 	done
 }
 
+# The arguments after the file are the lines of build_flags_allow_list. The
+# comments and empty lines of that list never match the path of a file.
+unoptimized_on_purpose() {
+	local file="$1" pattern
+	shift
+	for pattern in "$@"; do
+		if [[ "${file}" == "${OHPC_PUB}"/${pattern} ]]; then
+			return 0
+		fi
+	done
+	return 1
+}
+
 setup_file() {
 	export SECTION
 	SECTION="$(record_section)"
@@ -43,7 +56,8 @@ setup_file() {
 		return
 	fi
 
-	local dirs file records
+	local allow_list dirs file records
+	mapfile -t allow_list <"${BATS_TEST_DIRNAME}/build_flags_allow_list"
 	mapfile -t dirs < <(family_directories)
 	if [ "${#dirs[@]}" -eq 0 ]; then
 		return
@@ -58,6 +72,9 @@ setup_file() {
 		records=$(readelf -p "${SECTION}" "${file}" 2>/dev/null | sed -n 's/^ *\[ *[0-9a-f]*\]  //p')
 		if [ -z "${records}" ]; then
 			dirname "${file}" >>"${NO_RECORD}"
+			continue
+		fi
+		if unoptimized_on_purpose "${file}" "${allow_list[@]}"; then
 			continue
 		fi
 		# A command line without -O and a command line with -O0 both

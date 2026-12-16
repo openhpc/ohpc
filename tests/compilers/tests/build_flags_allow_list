@@ -1,0 +1,9 @@
+# The build_flags test does not check the optimization level of these files.
+# Each line is a shell pattern for a path below /opt/ohpc/pub, and "*" also
+# matches "/".
+
+# Open MPI always compiles its debugger support without optimization, see
+# ompi/debuggers/Makefile.am in the Open MPI sources. libmpi.so and
+# libompi_dbg_msgq.so contain object files of the debugger support.
+mpi/openmpi*/lib/libmpi.so.*
+mpi/openmpi*/lib/openmpi/libompi_dbg_msgq.so
