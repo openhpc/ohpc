@@ -89,7 +89,7 @@ if { ![info exists ::env(ACL_SKIP_BSP_CONF)] } {
 
 module load "tcm"
 module load "tbb"
-module load "compiler-rt"
+module load "compiler-rt/\$version"
 module load "umf"
 module load "compiler/\$version"
 module load "${mklver}"
