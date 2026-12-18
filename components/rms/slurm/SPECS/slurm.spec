@@ -231,6 +231,8 @@ BuildRequires: freeipmi-devel
 %{!?_slurm_sysconfdir: %global _slurm_sysconfdir /etc/slurm}
 %define _sysconfdir %_slurm_sysconfdir
 
+%{!?_sysusersdir: %global _sysusersdir %{_prefix}/lib/sysusers.d}
+
 #  Allow override of datadir via _slurm_datadir.
 %{!?_slurm_datadir: %global _slurm_datadir %{_prefix}/share}
 %define _datadir %{_slurm_datadir}
@@ -559,6 +561,16 @@ rm -f %{buildroot}/%{_mandir}/man1/sjstat.1
 
 mkdir -p --mode=0700 %{buildroot}%{_var}/log/slurm
 
+# rpm adds weak dependencies on user(slurm) and group(slurm) to the packages
+# with files owned by slurm. rpm generates the matching provides from this
+# file. Without them, dnf installs the Slurm package from EPEL, which provides
+# user(slurm). The IDs are the same as in the pre-install script.
+mkdir -p %{buildroot}%{_sysusersdir}
+cat >%{buildroot}%{_sysusersdir}/slurm.conf <<EOF
+g slurm 202
+u slurm 202:202 "SLURM resource manager" %{_sysconfdir} /sbin/nologin
+EOF
+
 # Build conditional file list for main package
 LIST=./slurm.files
 touch $LIST
@@ -636,6 +648,7 @@ if [ ! -e /etc//munge/munge.key -a -c /dev/urandom ]; then
 fi
 
 %files -f slurm.files
+%{_sysusersdir}/slurm.conf
 %{_datadir}/doc
 %{_datadir}/bash-completion/completions/*
 %{_bindir}/s*
