@@ -31,7 +31,7 @@
 # $Id$
 #
 Name:		%{pname}%{PROJ_DELIM}
-Version:	26.11.0
+Version:	26.11.2
 %global rel	1
 Release:	%{?dist}.2
 Summary:	Slurm Workload Manager
